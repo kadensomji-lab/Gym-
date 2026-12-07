@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ApexSplit" />
+  <meta name="theme-color" content="#080c16" />
+  <title>ApexSplit — 3-Day Auto-Progression Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              925: '#0c1220',
+              950: '#080c16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #080c16;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+
+    /* Checkbox pop animation */
+    @keyframes checkPop {
+      0% { transform: scale(0.85); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .animate-check {
+      animation: checkPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Hide number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Main Mobile-First Container -->
+  <div id="app" class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- Top Header & Week Status -->
+    <header class="mb-4">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="weekBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              Week 1
+            </span>
+            <span id="weekDateRange" class="text-xs font-medium text-slate-400">
+              Mon – Sun Cycle
+            </span>
+          </div>
+          <h1 class="text-xl font-extrabold tracking-tight text-white mt-1">
+            West Van Gym Split
+          </h1>
+        </div>
+
+        <!-- Top Action Buttons: Copy Next Week & Simulate Next Monday -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button
+            id="btnCopyNextWeekTop"
+            title="Copy upcoming Monday's weights to clipboard"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-300 border border-emerald-500/30 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>Copy Next</span>
+          </button>
+
+          <button
+            id="btnSimulateMonday"
+            title="Advance to next Monday and auto-calculate +5 lbs progression"
+            class="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-300 border border-indigo-500/30 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+            </svg>
+            <span>Next Mon</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Weekly 3-Session Tracker Bar -->
+      <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="font-semibold text-slate-300">Weekly Sessions Completed</span>
+          <span id="weeklySessionCount" class="font-bold text-emerald-400">0 / 3 Days</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div id="pillDay1" class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
+          <div id="pillDay2" class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
+          <div id="pillDay3" class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2 flex items-center justify-between">
+          <span>Train any 3 days Mon–Sun. Auto +5 lbs on Monday.</span>
+          <span id="nextMondayCountdown" class="text-slate-300 font-medium"></span>
+        </p>
+      </div>
+    </header>
+
+    <!-- Main View Switcher: Workout vs Progress -->
+    <nav class="grid grid-cols-2 gap-2 p-1 bg-slate-900 border border-slate-800 rounded-2xl mb-4">
+      <button
+        id="navWorkout"
+        class="py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-slate-800 text-white shadow"
+      >
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span>Today's Workout</span>
+      </button>
+      <button
+        id="navProgress"
+        class="py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200"
+      >
+        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+        <span>Progress & Copy</span>
+      </button>
+    </nav>
+
+    <!-- ==================== WORKOUT VIEW ==================== -->
+    <main id="workoutView">
+      <!-- Day Selector Tabs (Day 1, Day 2, Day 3) -->
+      <div class="grid grid-cols-3 gap-2 mb-4" id="dayTabs">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Active Day Banner -->
+      <div id="activeDayHeader" class="flex items-center justify-between bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-800 rounded-2xl p-4 mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="dayFocusBadge" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+              DAY 1 • UP NEXT
+            </span>
+          </div>
+          <h2 id="dayTitle" class="text-lg font-extrabold text-white mt-0.5">
+            Upper Body
+          </h2>
+          <p id="dayRestRule" class="text-xs text-slate-400 mt-0.5">
+            Rest 90s compounds • 60s isolation
+          </p>
+        </div>
+        <div class="text-right">
+          <div id="dayChecklistFraction" class="text-lg font-extrabold text-white">0/6</div>
+          <div class="text-[11px] text-slate-400">Checked</div>
+        </div>
+      </div>
+
+      <!-- Exercise Checklist Container -->
+      <div id="exerciseList" class="space-y-3 mb-6">
+        <!-- Exercise Cards injected via JS -->
+      </div>
+
+      <!-- Complete Workout Day Action -->
+      <div class="mt-4 mb-6">
+        <button
+          id="btnCompleteDay"
+          class="w-full py-4 px-5 rounded-2xl font-extrabold text-sm tracking-wide transition active:scale-[0.99] shadow-lg flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="btnCompleteDayText">Finish Day 1 Workout</span>
+        </button>
+        <p id="completeDayHint" class="text-center text-xs text-slate-400 mt-2">
+          Checked lifts at target weight will automatically increase by +5 lbs next Monday.
+        </p>
+      </div>
+    </main>
+
+    <!-- ==================== PROGRESS & EXPORT VIEW ==================== -->
+    <section id="progressView" class="hidden space-y-4">
+      <!-- Copy Upcoming Week Banner Card -->
+      <div class="bg-gradient-to-br from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Share or Backup Upcoming Week</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Copies next Monday's calculated weights (+5 lbs for checked lifts, current target for unchecked lifts) so you can paste them into chat anytime.
+            </p>
+          </div>
+        </div>
+        <button
+          id="btnCopyNextWeekCard"
+          class="mt-3.5 w-full py-3 px-4 rounded-xl font-extrabold text-xs tracking-wide bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 transition flex items-center justify-center gap-2 shadow"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span>Copy Upcoming Week's Plan to Clipboard</span>
+        </button>
+      </div>
+
+      <!-- Summary KPI Cards -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-center">
+          <div id="statTotalWeightGained" class="text-xl font-extrabold text-emerald-400">+0 lbs</div>
+          <div class="text-[11px] font-medium text-slate-400 mt-0.5">Total Added</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-center">
+          <div id="statWeeksCompleted" class="text-xl font-extrabold text-white">Week 1</div>
+          <div class="text-[11px] font-medium text-slate-400 mt-0.5">Current Cycle</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-center">
+          <div id="statTotalWorkouts" class="text-xl font-extrabold text-indigo-400">0</div>
+          <div class="text-[11px] font-medium text-slate-400 mt-0.5">Sessions Done</div>
+        </div>
+      </div>
+
+      <!-- How Auto-Progression Works Card -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-1.5">
+          Monday Auto-Progression Rules
+        </h3>
+        <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">✓</span>
+            <span><strong>Hit Target Weight:</strong> Check off an exercise at its target weight (or higher) and next Monday automatically adds <strong>+5 lbs</strong>.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-amber-400 font-bold">↺</span>
+            <span><strong>Adjusted Lower / Missed:</strong> If you edit an exercise down (e.g., 30 lbs instead of 35 lbs) or leave it unchecked, next Monday holds that weight so you build up safely.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-cyan-400 font-bold">⚡</span>
+            <span><strong>Fixed Protocols:</strong> Explosive Leg Press (50 lbs speed), Bike Sprints, and Planks remain fixed for power and conditioning.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Lift-by-Lift Progression Breakdown -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-sm font-bold text-white mb-3">Lift Progression (Start vs. Current)</h3>
+        <div id="progressionTable" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Weekly History Log -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-sm font-bold text-white mb-3">Weekly History</h3>
+        <div id="historyLog" class="space-y-2 text-xs text-slate-400">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Reset Section -->
+      <div class="pt-2 pb-4">
+        <button
+          id="btnResetAll"
+          class="w-full py-3 px-4 rounded-2xl text-xs font-bold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 transition"
+        >
+          Reset All Progress Back to Week 1
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== STICKY BOTTOM REST TIMER BAR ==================== -->
+  <div class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 px-4 py-3" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div id="timerRing" class="w-11 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center font-mono text-sm font-extrabold text-emerald-400">
+          0:00
+        </div>
+        <div>
+          <div class="text-xs font-bold text-white leading-tight" id="timerStatusLabel">Rest Timer</div>
+          <div class="text-[11px] text-slate-400" id="timerSubLabel">90s heavy • 60s isolation</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          data-seconds="60"
+          class="timer-preset px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 transition"
+        >
+          60s
+        </button>
+        <button
+          data-seconds="90"
+          class="timer-preset px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 text-emerald-300 border border-emerald-500/30 transition"
+        >
+          90s
+        </button>
+        <button
+          id="btnAdd15Timer"
+          class="hidden px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 active:scale-95 text-cyan-300 border border-slate-700 transition"
+        >
+          +15s
+        </button>
+        <button
+          id="btnTogglePauseTimer"
+          class="hidden px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-amber-300 border border-amber-500/30 transition"
+        >
+          Pause
+        </button>
+        <button
+          id="btnStopTimer"
+          class="hidden px-2.5 py-2 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-rose-300 border border-rose-500/30 transition"
+        >
+          Skip
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL / CONFIRMATION DIALOG ==================== -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 id="modalTitle" class="text-base font-extrabold text-white">Confirm Action</h3>
+      <p id="modalBody" class="text-xs text-slate-300 mt-2 leading-relaxed"></p>
+      <div id="modalActions" class="flex items-center justify-end gap-2 mt-5">
+        <button id="modalCancel" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">
+          Cancel
+        </button>
+        <button id="modalConfirm" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FALLBACK COPY MODAL (If iOS Clipboard Blocked) ==================== -->
+  <div id="copyFallbackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-extrabold text-white">Upcoming Week's Plan</h3>
+        <button id="closeCopyModal" class="text-slate-400 hover:text-white text-xs font-bold px-2 py-1">Close</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">
+        Tap below to select and copy your upcoming Monday schedule:
+      </p>
+      <textarea
+        id="copyFallbackTextarea"
+        readonly
+        rows="11"
+        class="w-full p-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500"
+      ></textarea>
+      <button
+        id="btnSelectAndCopyModal"
+        class="mt-3 w-full py-3 rounded-xl font-extrabold text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition"
+      >
+        Select All & Copy
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-max max-w-[92vw]">
+    <div id="toastInner" class="px-4 py-2.5 rounded-2xl bg-slate-800 border border-slate-700 text-xs font-bold text-white shadow-xl flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span>
+      <span id="toastText">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * INITIAL WORKOUT BLUEPRINT (West Van Community Centre 3-Day Split)
+     * ============================================================================
+     */
+    const WORKOUT_PLAN = [
+      {
+        dayNumber: 1,
+        shortTitle: 'Day 1',
+        title: 'Upper Body',
+        restHint: 'Rest 90s compounds • 60s isolation',
+        exercises: [
+          {
+            id: 'd1_chest_press',
+            name: 'Chest Press Machine',
+            setsReps: '3 × 8–12',
+            restSec: 90,
+            initialWeight: 40,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Control the return; push smoothly'
+          },
+          {
+            id: 'd1_lat_pulldown',
+            name: 'Lat Pulldown Machine',
+            setsReps: '3 × 8–12',
+            restSec: 90,
+            initialWeight: 40,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Pull bar to upper chest, squeeze lats'
+          },
+          {
+            id: 'd1_shoulder_press',
+            name: 'Shoulder Press Machine',
+            setsReps: '3 × 8–12',
+            restSec: 90,
+            initialWeight: 15,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Keep core braced, avoid arching back'
+          },
+          {
+            id: 'd1_cable_lat_raise',
+            name: 'Cable Lateral Raise',
+            setsReps: '3 × 12–15',
+            restSec: 60,
+            initialWeight: 10,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Single-arm bottom pulley, lead with elbow'
+          },
+          {
+            id: 'd1_bicep_curl',
+            name: 'Bicep Curl Machine',
+            setsReps: '3 × 10–12',
+            restSec: 60,
+            initialWeight: 55,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Full stretch at bottom, no swinging'
+          },
+          {
+            id: 'd1_tricep_pushdown',
+            name: 'Rope Tricep Pushdown',
+            setsReps: '3 × 10–12',
+            restSec: 60,
+            initialWeight: 20,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Spread rope apart at the bottom'
+          }
+        ]
+      },
+      {
+        dayNumber: 2,
+        shortTitle: 'Day 2',
+        title: 'Lower Body + Speed',
+        restHint: 'Rest 90s heavy • 60s isolation & bike intervals',
+        exercises: [
+          {
+            id: 'd2_leg_press_heavy',
+            name: 'Leg Press Machine (Heavy)',
+            setsReps: '4 × 8–10',
+            restSec: 90,
+            initialWeight: 70,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Full depth without lower back lifting'
+          },
+          {
+            id: 'd2_rdl',
+            name: 'Dumbbell or Smith Machine RDL',
+            setsReps: '3 × 8–10',
+            restSec: 90,
+            initialWeight: 25,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Each hand / total bar • Hinge hips back'
+          },
+          {
+            id: 'd2_leg_curl',
+            name: 'Leg Curl Machine',
+            setsReps: '3 × 10–12',
+            restSec: 60,
+            initialWeight: 30,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Pause 1s at peak contraction'
+          },
+          {
+            id: 'd2_leg_extension',
+            name: 'Leg Extension Machine',
+            setsReps: '3 × 10–12',
+            restSec: 60,
+            initialWeight: 45,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Squeeze quads hard at top'
+          },
+          {
+            id: 'd2_leg_press_speed',
+            name: 'Explosive Leg Press (Speed)',
+            setsReps: '3 × 5',
+            restSec: 60,
+            initialWeight: 50,
+            isTimed: false,
+            isFixedWeight: true,
+            note: 'Fixed speed power • Push fast, return 3s slow'
+          },
+          {
+            id: 'd2_stationary_bike',
+            name: 'Stationary Bike Sprints',
+            setsReps: '4 Rounds (20s Hard / 60s Easy)',
+            restSec: 60,
+            initialWeight: 0,
+            isTimed: true,
+            isFixedWeight: true,
+            timedLabel: '4 Rounds • 20s/60s',
+            note: 'All-out sprint effort during 20s bursts'
+          }
+        ]
+      },
+      {
+        dayNumber: 3,
+        shortTitle: 'Day 3',
+        title: 'Full Body + Aesthetics & Core',
+        restHint: 'Rest 90s compounds • 60s rear delts & abs',
+        exercises: [
+          {
+            id: 'd3_incline_press',
+            name: 'Incline Dumbbell or Smith Press',
+            setsReps: '3 × 8–10',
+            restSec: 90,
+            initialWeight: 20,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Each hand • 30° bench angle for upper chest'
+          },
+          {
+            id: 'd3_lat_pulldown',
+            name: 'Lat Pulldown Machine',
+            setsReps: '3 × 8–12',
+            restSec: 90,
+            initialWeight: 40,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Second weekly back pull for V-taper width'
+          },
+          {
+            id: 'd3_seated_row',
+            name: 'Seated Row Machine',
+            setsReps: '3 × 8–12',
+            restSec: 90,
+            initialWeight: 45,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Drive elbows back, keep chest tall'
+          },
+          {
+            id: 'd3_shoulder_press',
+            name: 'Shoulder Press Machine',
+            setsReps: '3 × 8–12',
+            restSec: 90,
+            initialWeight: 15,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Controlled overhead press'
+          },
+          {
+            id: 'd3_face_pulls',
+            name: 'Cable Face Pulls / Reverse Pec Deck',
+            setsReps: '3 × 12–15',
+            restSec: 60,
+            initialWeight: 15,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Rope at eye level, pull toward forehead'
+          },
+          {
+            id: 'd3_ab_crunch',
+            name: 'Ab Crunch Machine',
+            setsReps: '3 × 12–15',
+            restSec: 60,
+            initialWeight: 25,
+            isTimed: false,
+            isFixedWeight: false,
+            note: 'Curl ribs toward pelvis, exhale hard'
+          },
+          {
+            id: 'd3_plank',
+            name: 'Plank',
+            setsReps: '2 × 60 seconds',
+            restSec: 60,
+            initialWeight: 0,
+            isTimed: true,
+            isFixedWeight: true,
+            timedLabel: '2 × 60 sec',
+            note: 'Brace abs & glutes tightly'
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'westvan_gym_tracker_v1';
+
+    /**
+     * ============================================================================
+     * DATE & MONDAY ANCHOR HELPERS
+     * ============================================================================
+     */
+    function getMondayStart(date = new Date()) {
+      const d = new Date(date);
+      d.setHours(0, 0, 0, 0);
+      const day = d.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diffToMonday);
+      return d;
+    }
+
+    function formatWeekRange(mondayTimestamp) {
+      const mon = new Date(mondayTimestamp);
+      const sun = new Date(mondayTimestamp);
+      sun.setDate(sun.getDate() + 6);
+      const opts = { month: 'short', day: 'numeric' };
+      return `${mon.toLocaleDateString('en-US', opts)} – ${sun.toLocaleDateString('en-US', opts)}`;
+    }
+
+    function getDaysUntilNextMonday(currentWeekMondayTs) {
+      const now = new Date();
+      const realMonday = getMondayStart(now).getTime();
+      if (currentWeekMondayTs > realMonday) {
+        return 'Simulated Week';
+      }
+      const nextMon = new Date(realMonday);
+      nextMon.setDate(nextMon.getDate() + 7);
+      const diffDays = Math.ceil((nextMon - now) / (1000 * 60 * 60 * 24));
+      return diffDays === 1 ? 'Updates tomorrow' : `Updates in ${diffDays}d`;
+    }
+
+    /**
+     * ============================================================================
+     * STATE MANAGEMENT & AUTO-PROGRESSION ENGINE
+     * ============================================================================
+     */
+    function createInitialState() {
+      const currentMonday = getMondayStart(new Date()).getTime();
+      const targets = {};
+      const logs = {};
+
+      WORKOUT_PLAN.forEach(day => {
+        day.exercises.forEach(ex => {
+          targets[ex.id] = ex.initialWeight;
+          logs[ex.id] = {
+            completed: false,
+            actualWeight: ex.initialWeight
+          };
+        });
+      });
+
+      return {
+        weekNumber: 1,
+        weekStartMonday: currentMonday,
+        selectedDay: 1,
+        completedDaysThisWeek: [],
+        targets,
+        logs,
+        history: [],
+        totalSessionsAllTime: 0
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+
+        WORKOUT_PLAN.forEach(day => {
+          day.exercises.forEach(ex => {
+            if (typeof parsed.targets[ex.id] === 'undefined') {
+              parsed.targets[ex.id] = ex.initialWeight;
+            }
+            if (!parsed.logs[ex.id]) {
+              parsed.logs[ex.id] = {
+                completed: false,
+                actualWeight: parsed.targets[ex.id]
+              };
+            }
+          });
+        });
+
+        return parsed;
+      } catch (e) {
+        console.error('Failed to load state, resetting:', e);
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    /**
+     * Computes the exact target weight for an exercise on upcoming Monday
+     * based on current week's completion status and actual weight logged.
+     */
+    function computeNextMondayWeightForExercise(ex) {
+      const prevTarget = state.targets[ex.id] ?? ex.initialWeight;
+      if (ex.isTimed) return 0;
+      if (ex.isFixedWeight) return prevTarget;
+
+      const log = state.logs[ex.id];
+      if (log && log.completed) {
+        const actual = Number(log.actualWeight) || prevTarget;
+        if (actual >= prevTarget) {
+          return actual + 5;
+        } else {
+          return actual;
+        }
+      }
+      return prevTarget;
+    }
+
+    /**
+     * Checks if real-world calendar has crossed into a new Monday since state.weekStartMonday.
+     */
+    function checkRealCalendarRollover() {
+      const realMondayTs = getMondayStart(new Date()).getTime();
+      const oneWeekMs = 7 * 24 * 60 * 60 * 1000;
+
+      if (realMondayTs > state.weekStartMonday) {
+        const weeksElapsed = Math.floor((realMondayTs - state.weekStartMonday) / oneWeekMs);
+        advanceToNextMonday(true);
+        if (weeksElapsed > 1) {
+          state.weekStartMonday = realMondayTs;
+          saveState();
+        }
+      }
+    }
+
+    /**
+     * Core Monday Progression Logic
+     */
+    function advanceToNextMonday(isAutomatic = false) {
+      const nextTargets = {};
+      const nextLogs = {};
+      let progressedCount = 0;
+
+      state.history.unshift({
+        weekNumber: state.weekNumber,
+        dateRange: formatWeekRange(state.weekStartMonday),
+        sessionsCompleted: state.completedDaysThisWeek.length,
+        timestamp: Date.now()
+      });
+      if (state.history.length > 12) state.history.pop();
+
+      WORKOUT_PLAN.forEach(day => {
+        day.exercises.forEach(ex => {
+          const prevTarget = state.targets[ex.id];
+          const calculatedNext = computeNextMondayWeightForExercise(ex);
+          if (!ex.isTimed && !ex.isFixedWeight && calculatedNext > prevTarget) {
+            progressedCount++;
+          }
+
+          nextTargets[ex.id] = calculatedNext;
+          nextLogs[ex.id] = {
+            completed: false,
+            actualWeight: calculatedNext
+          };
+        });
+      });
+
+      const oneWeekMs = 7 * 24 * 60 * 60 * 1000;
+      state.weekNumber += 1;
+      state.weekStartMonday += oneWeekMs;
+      state.completedDaysThisWeek = [];
+      state.selectedDay = 1;
+      state.targets = nextTargets;
+      state.logs = nextLogs;
+
+      saveState();
+      renderAll();
+
+      if (!isAutomatic) {
+        showToast(
+          progressedCount > 0
+            ? `Week ${state.weekNumber} started! ${progressedCount} lifts increased by +5 lbs.`
+            : `Week ${state.weekNumber} started! Complete lifts to trigger +5 lbs next week.`
+        );
+      }
+    }
+
+    function getNextUpDayNumber() {
+      for (const d of [1, 2, 3]) {
+        if (!state.completedDaysThisWeek.includes(d)) return d;
+      }
+      return 1;
+    }
+
+    /**
+     * ============================================================================
+     * COPY NEXT WEEK'S PLAN TO CLIPBOARD
+     * ============================================================================
+     */
+    function buildUpcomingWeekExportText() {
+      const nextWeekNum = state.weekNumber + 1;
+      const nextMondayTs = state.weekStartMonday + 7 * 24 * 60 * 60 * 1000;
+      const nextRange = formatWeekRange(nextMondayTs);
+
+      const lines = [];
+      lines.push(`UPCOMING WEEK PLAN — Week ${nextWeekNum} (${nextRange})`);
+      lines.push(`REST 90s MAIN LIFTS / 60s ISOLATION, ABS & SPEED`);
+      lines.push('');
+
+      WORKOUT_PLAN.forEach(day => {
+        lines.push(`Day ${day.dayNumber}: ${day.title}`);
+        day.exercises.forEach(ex => {
+          if (ex.isTimed) {
+            lines.push(`• ${ex.name}: ${ex.setsReps}`);
+          } else {
+            const nextWt = computeNextMondayWeightForExercise(ex);
+            const currWt = state.targets[ex.id];
+            const diff = nextWt - currWt;
+            const deltaTag = diff > 0 ? ` (+${diff} lbs)` : (diff < 0 ? ` (${diff} lbs)` : '');
+            lines.push(`• ${ex.name}: ${ex.setsReps} @ ${nextWt} lbs${deltaTag}`);
+          }
+        });
+        lines.push('');
+      });
+
+      return lines.join('\n').trim();
+    }
+
+    function copyUpcomingWeekToClipboard() {
+      const textToCopy = buildUpcomingWeekExportText();
+
+      // Reliable iFrame & mobile Safari clipboard copy via temporary textarea + execCommand
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      tempArea.setAttribute('readonly', '');
+      tempArea.style.position = 'fixed';
+      tempArea.style.top = '-9999px';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.focus();
+      tempArea.select();
+      tempArea.setSelectionRange(0, tempArea.value.length);
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+      document.body.removeChild(tempArea);
+
+      if (copied) {
+        showToast(`Copied Week ${state.weekNumber + 1} plan to clipboard!`);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy)
+          .then(() => showToast(`Copied Week ${state.weekNumber + 1} plan to clipboard!`))
+          .catch(() => openFallbackCopyModal(textToCopy));
+      } else {
+        openFallbackCopyModal(textToCopy);
+      }
+    }
+
+    function openFallbackCopyModal(text) {
+      const modal = document.getElementById('copyFallbackModal');
+      const textarea = document.getElementById('copyFallbackTextarea');
+      textarea.value = text;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    /**
+     * ============================================================================
+     * RENDER FUNCTIONS
+     * ============================================================================
+     */
+    function renderAll() {
+      renderHeader();
+      renderDayTabs();
+      renderActiveWorkout();
+      renderProgressView();
+    }
+
+    function renderHeader() {
+      document.getElementById('weekBadge').textContent = `Week ${state.weekNumber}`;
+      document.getElementById('weekDateRange').textContent = formatWeekRange(state.weekStartMonday);
+      document.getElementById('nextMondayCountdown').textContent = getDaysUntilNextMonday(state.weekStartMonday);
+
+      const count = state.completedDaysThisWeek.length;
+      document.getElementById('weeklySessionCount').textContent = `${count} / 3 Days`;
+
+      [1, 2, 3].forEach(dayNum => {
+        const pill = document.getElementById(`pillDay${dayNum}`);
+        if (state.completedDaysThisWeek.includes(dayNum)) {
+          pill.className = 'h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)] transition-all duration-300';
+        } else {
+          pill.className = 'h-2 rounded-full bg-slate-800 transition-all duration-300';
+        }
+      });
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('dayTabs');
+      const nextUpDay = getNextUpDayNumber();
+
+      container.innerHTML = WORKOUT_PLAN.map(day => {
+        const isSelected = state.selectedDay === day.dayNumber;
+        const isDone = state.completedDaysThisWeek.includes(day.dayNumber);
+        const isNextUp = day.dayNumber === nextUpDay && !isDone;
+
+        let baseClasses = 'relative flex flex-col items-start p-3 rounded-2xl border text-left transition active:scale-[0.98] ';
+        if (isSelected) {
+          baseClasses += 'bg-slate-800/95 border-emerald-500/60 shadow-md';
+        } else {
+          baseClasses += 'bg-slate-900/70 border-slate-800/90 hover:border-slate-700';
+        }
+
+        let badgeHtml = '';
+        if (isDone) {
+          badgeHtml = `<span class="inline-flex items-center text-[10px] font-bold text-emerald-400">✓ Done</span>`;
+        } else if (isNextUp) {
+          badgeHtml = `<span class="inline-flex items-center text-[10px] font-bold text-indigo-400">Up Next</span>`;
+        } else {
+          badgeHtml = `<span class="inline-flex items-center text-[10px] font-medium text-slate-500">Planned</span>`;
+        }
+
+        return `
+          <button onclick="selectDay(${day.dayNumber})" class="${baseClasses}">
+            <div class="w-full flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold ${isSelected ? 'text-white' : 'text-slate-300'}">
+                ${day.shortTitle}
+              </span>
+              ${badgeHtml}
+            </div>
+            <span class="text-[11px] font-medium ${isSelected ? 'text-slate-300' : 'text-slate-500'} line-clamp-1">
+              ${day.title}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveWorkout() {
+      const dayPlan = WORKOUT_PLAN.find(d => d.dayNumber === state.selectedDay) || WORKOUT_PLAN[0];
+      const isDayDone = state.completedDaysThisWeek.includes(dayPlan.dayNumber);
+      const nextUpDay = getNextUpDayNumber();
+
+      const badgeEl = document.getElementById('dayFocusBadge');
+      if (isDayDone) {
+        badgeEl.textContent = `DAY ${dayPlan.dayNumber} • COMPLETED THIS WEEK`;
+        badgeEl.className = 'text-[11px] font-bold uppercase tracking-wider text-emerald-400';
+      } else if (dayPlan.dayNumber === nextUpDay) {
+        badgeEl.textContent = `DAY ${dayPlan.dayNumber} • CURRENT WORKOUT`;
+        badgeEl.className = 'text-[11px] font-bold uppercase tracking-wider text-indigo-400';
+      } else {
+        badgeEl.textContent = `DAY ${dayPlan.dayNumber} • PREVIEW`;
+        badgeEl.className = 'text-[11px] font-bold uppercase tracking-wider text-slate-400';
+      }
+
+      document.getElementById('dayTitle').textContent = dayPlan.title;
+      document.getElementById('dayRestRule').textContent = dayPlan.restHint;
+
+      const completedCount = dayPlan.exercises.filter(ex => state.logs[ex.id]?.completed).length;
+      document.getElementById('dayChecklistFraction').textContent = `${completedCount}/${dayPlan.exercises.length}`;
+
+      const listEl = document.getElementById('exerciseList');
+      listEl.innerHTML = dayPlan.exercises.map(ex => {
+        const target = state.targets[ex.id];
+        const log = state.logs[ex.id] || { completed: false, actualWeight: target };
+        const isChecked = log.completed;
+        const actual = Number(log.actualWeight);
+
+        let nextMonBadge = '';
+        if (ex.isTimed) {
+          nextMonBadge = `<span class="text-[11px] font-medium text-slate-400">Fixed conditioning</span>`;
+        } else if (ex.isFixedWeight) {
+          nextMonBadge = `<span class="text-[11px] font-medium text-cyan-400/80">Fixed speed power (${target} lbs)</span>`;
+        } else if (isChecked && actual >= target) {
+          nextMonBadge = `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-lg">Next Mon: ${actual + 5} lbs (+5)</span>`;
+        } else if (isChecked && actual < target) {
+          nextMonBadge = `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-lg">Next Mon: ${actual} lbs (hold)</span>`;
+        } else {
+          nextMonBadge = `<span class="text-[11px] font-medium text-slate-500">Check off at ${target} lbs for +5 next Mon</span>`;
+        }
+
+        return `
+          <div class="rounded-2xl border transition-all duration-200 p-4 ${
+            isChecked
+              ? 'bg-slate-900/60 border-emerald-500/40'
+              : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+          }">
+            <div class="flex items-start gap-3.5">
+              <!-- Big Touch-Friendly Checkbox -->
+              <button
+                onclick="toggleExercise('${ex.id}')"
+                aria-label="Mark ${ex.name} complete"
+                class="mt-0.5 w-7 h-7 rounded-xl flex-shrink-0 flex items-center justify-center border-2 transition active:scale-90 ${
+                  isChecked
+                    ? 'bg-emerald-500 border-emerald-500 text-slate-950 animate-check shadow-[0_0_12px_rgba(16,185,129,0.4)]'
+                    : 'bg-slate-950 border-slate-700 hover:border-emerald-400 text-transparent'
+                }"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+
+              <!-- Exercise Details -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <h3
+                    onclick="toggleExercise('${ex.id}')"
+                    class="text-sm font-bold leading-snug cursor-pointer transition ${
+                      isChecked ? 'text-slate-400 line-through decoration-slate-600' : 'text-white'
+                    }"
+                  >
+                    ${ex.name}
+                  </h3>
+
+                  <!-- Target Badge -->
+                  ${
+                    ex.isTimed
+                      ? `<span class="flex-shrink-0 px-2.5 py-1 rounded-xl text-xs font-extrabold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${ex.timedLabel}</span>`
+                      : `<span class="flex-shrink-0 px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800 text-emerald-400 border border-slate-700">Target: ${target} lbs</span>`
+                  }
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400 mt-1">
+                  <span class="font-semibold text-slate-300">${ex.setsReps}</span>
+                  <span>•</span>
+                  <button
+                    onclick="startTimer(${ex.restSec})"
+                    class="text-indigo-400 hover:text-indigo-300 font-semibold underline decoration-indigo-500/40 underline-offset-2"
+                  >
+                    ${ex.restSec}s rest
+                  </button>
+                </div>
+
+                <p class="text-[11px] text-slate-500 mt-1">${ex.note}</p>
+
+                <!-- Weight Logger / Editor Row (for weighted exercises) -->
+                ${
+                  !ex.isTimed
+                    ? `
+                    <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-semibold text-slate-400 mr-0.5">Actual:</span>
+                        <button
+                          onclick="adjustActualWeight('${ex.id}', -5)"
+                          class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-90 text-slate-200 font-bold text-sm flex items-center justify-center border border-slate-700"
+                          aria-label="Decrease weight by 5 lbs"
+                        >
+                          −
+                        </button>
+                        <div class="relative flex items-center">
+                          <input
+                            type="number"
+                            step="2.5"
+                            min="0"
+                            value="${actual}"
+                            onchange="setActualWeight('${ex.id}', this.value)"
+                            aria-label="Actual weight lifted in pounds"
+                            class="w-16 h-7 px-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-center text-xs font-extrabold text-white"
+                          />
+                          <span class="text-[10px] font-semibold text-slate-500 ml-1">lbs</span>
+                        </div>
+                        <button
+                          onclick="adjustActualWeight('${ex.id}', 5)"
+                          class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-90 text-slate-200 font-bold text-sm flex items-center justify-center border border-slate-700"
+                          aria-label="Increase weight by 5 lbs"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <div>
+                        ${nextMonBadge}
+                      </div>
+                    </div>
+                    `
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const btnComplete = document.getElementById('btnCompleteDay');
+      const btnText = document.getElementById('btnCompleteDayText');
+      if (isDayDone) {
+        btnComplete.className = 'w-full py-4 px-5 rounded-2xl font-extrabold text-sm tracking-wide transition active:scale-[0.99] shadow-lg flex items-center justify-center gap-2 bg-slate-800 text-emerald-400 border border-emerald-500/40';
+        btnText.textContent = `Day ${dayPlan.dayNumber} Completed ✓`;
+      } else {
+        btnComplete.className = 'w-full py-4 px-5 rounded-2xl font-extrabold text-sm tracking-wide transition active:scale-[0.99] shadow-lg flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950';
+        btnText.textContent = `Finish Day ${dayPlan.dayNumber} Workout`;
+      }
+    }
+
+    function renderProgressView() {
+      let totalGained = 0;
+      const rows = [];
+
+      WORKOUT_PLAN.forEach(day => {
+        day.exercises.forEach(ex => {
+          if (ex.isTimed) return;
+          const current = state.targets[ex.id] ?? ex.initialWeight;
+          const diff = current - ex.initialWeight;
+          if (diff > 0) totalGained += diff;
+
+          rows.push(`
+            <div class="flex items-center justify-between py-2 border-b border-slate-800/70 last:border-none">
+              <div class="min-w-0 pr-2">
+                <div class="text-xs font-bold text-slate-200 truncate">${ex.name}</div>
+                <div class="text-[10px] text-slate-500">Day ${day.dayNumber} • Start: ${ex.initialWeight} lbs</div>
+              </div>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span class="text-xs font-extrabold text-white">${current} lbs</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                  diff > 0
+                    ? 'bg-emerald-500/15 text-emerald-400'
+                    : 'bg-slate-800 text-slate-400'
+                }">
+                  ${diff > 0 ? `+${diff}` : '0'} lbs
+                </span>
+              </div>
+            </div>
+          `);
+        });
+      });
+
+      document.getElementById('statTotalWeightGained').textContent = `+${totalGained} lbs`;
+      document.getElementById('statWeeksCompleted').textContent = `Week ${state.weekNumber}`;
+      document.getElementById('statTotalWorkouts').textContent = `${state.totalSessionsAllTime}`;
+      document.getElementById('progressionTable').innerHTML = rows.join('');
+
+      const historyEl = document.getElementById('historyLog');
+      if (state.history.length === 0) {
+        historyEl.innerHTML = `<p class="text-slate-500 italic">Your completed weeks will appear here every Monday.</p>`;
+      } else {
+        historyEl.innerHTML = state.history.map(item => `
+          <div class="flex items-center justify-between py-2 border-b border-slate-800/70 last:border-none">
+            <div>
+              <span class="font-bold text-slate-200">Week ${item.weekNumber}</span>
+              <span class="text-slate-500 ml-1.5">(${item.dateRange})</span>
+            </div>
+            <span class="font-bold ${item.sessionsCompleted >= 3 ? 'text-emerald-400' : 'text-amber-300'}">
+              ${item.sessionsCompleted} / 3 Workouts
+            </span>
+          </div>
+        `).join('');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * USER INTERACTION HANDLERS
+     * ============================================================================
+     */
+    window.selectDay = function(dayNumber) {
+      state.selectedDay = dayNumber;
+      saveState();
+      renderDayTabs();
+      renderActiveWorkout();
+    };
+
+    window.toggleExercise = function(exId) {
+      const target = state.targets[exId];
+      if (!state.logs[exId]) {
+        state.logs[exId] = { completed: false, actualWeight: target };
+      }
+      state.logs[exId].completed = !state.logs[exId].completed;
+
+      if (state.logs[exId].completed) {
+        const exObj = WORKOUT_PLAN.flatMap(d => d.exercises).find(e => e.id === exId);
+        if (exObj && exObj.restSec) {
+          startTimer(exObj.restSec);
+        }
+      }
+
+      saveState();
+      renderActiveWorkout();
+    };
+
+    window.adjustActualWeight = function(exId, delta) {
+      const target = state.targets[exId];
+      const current = Number(state.logs[exId]?.actualWeight ?? target);
+      const updated = Math.max(0, current + delta);
+      state.logs[exId] = {
+        completed: true,
+        actualWeight: updated
+      };
+      saveState();
+      renderActiveWorkout();
+    };
+
+    window.setActualWeight = function(exId, rawVal) {
+      const parsed = parseFloat(rawVal);
+      const target = state.targets[exId];
+      const validVal = isNaN(parsed) || parsed < 0 ? target : parsed;
+      state.logs[exId] = {
+        completed: true,
+        actualWeight: validVal
+      };
+      saveState();
+      renderActiveWorkout();
+    };
+
+    document.getElementById('btnCompleteDay').addEventListener('click', () => {
+      const dayNum = state.selectedDay;
+      const dayPlan = WORKOUT_PLAN.find(d => d.dayNumber === dayNum);
+
+      const anyChecked = dayPlan.exercises.some(ex => state.logs[ex.id]?.completed);
+      if (!anyChecked) {
+        dayPlan.exercises.forEach(ex => {
+          state.logs[ex.id] = {
+            completed: true,
+            actualWeight: state.targets[ex.id]
+          };
+        });
+      }
+
+      if (!state.completedDaysThisWeek.includes(dayNum)) {
+        state.completedDaysThisWeek.push(dayNum);
+        state.totalSessionsAllTime += 1;
+      }
+
+      const nextDay = getNextUpDayNumber();
+      state.selectedDay = nextDay;
+
+      saveState();
+      renderAll();
+
+      if (state.completedDaysThisWeek.length === 3) {
+        showToast('All 3 workouts done this week! Weights will auto-level up Monday.');
+      } else {
+        showToast(`Day ${dayNum} saved! Switched to Day ${nextDay}.`);
+      }
+    });
+
+    // Copy Next Week Buttons (Top Header + Progress View Card)
+    document.getElementById('btnCopyNextWeekTop').addEventListener('click', copyUpcomingWeekToClipboard);
+    document.getElementById('btnCopyNextWeekCard').addEventListener('click', copyUpcomingWeekToClipboard);
+
+    // Fallback Copy Modal Listeners
+    document.getElementById('closeCopyModal').addEventListener('click', () => {
+      const modal = document.getElementById('copyFallbackModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('btnSelectAndCopyModal').addEventListener('click', () => {
+      const textarea = document.getElementById('copyFallbackTextarea');
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      try {
+        document.execCommand('copy');
+        showToast('Copied upcoming plan!');
+      } catch (e) {
+        showToast('Text selected — tap Copy above');
+      }
+    });
+
+    // Navigation Tabs
+    const navWorkout = document.getElementById('navWorkout');
+    const navProgress = document.getElementById('navProgress');
+    const workoutView = document.getElementById('workoutView');
+    const progressView = document.getElementById('progressView');
+
+    navWorkout.addEventListener('click', () => {
+      workoutView.classList.remove('hidden');
+      progressView.classList.add('hidden');
+      navWorkout.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-slate-800 text-white shadow';
+      navProgress.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200';
+    });
+
+    navProgress.addEventListener('click', () => {
+      workoutView.classList.add('hidden');
+      progressView.classList.remove('hidden');
+      navProgress.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-slate-800 text-white shadow';
+      navWorkout.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200';
+      renderProgressView();
+    });
+
+    // Simulate Next Monday Button
+    document.getElementById('btnSimulateMonday').addEventListener('click', () => {
+      openModal(
+        'Advance to Next Monday?',
+        `This simulates Monday 12:00 AM arriving. Any progressive lift you checked off at its target weight will automatically increase by +5 lbs for Week ${state.weekNumber + 1}. Any lift adjusted lower will stay at that weight.`,
+        () => advanceToNextMonday(false)
+      );
+    });
+
+    // Reset App Button
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      openModal(
+        'Reset Tracker to Week 1?',
+        'This will clear your logged progress and restore all weights back to your starting Week 1 numbers.',
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = createInitialState();
+          saveState();
+          renderAll();
+          showToast('Reset back to Week 1 starting weights.');
+        }
+      );
+    });
+
+    /**
+     * ============================================================================
+     * REST COUNTDOWN TIMER (60s / 90s + Pause & +15s)
+     * ============================================================================
+     */
+    let timerInterval = null;
+    let remainingSeconds = 0;
+    let isTimerPaused = false;
+
+    function runTimerTick() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isTimerPaused) return;
+        remainingSeconds -= 1;
+        if (remainingSeconds <= 0) {
+          stopTimer(true);
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function startTimer(seconds) {
+      remainingSeconds = seconds;
+      isTimerPaused = false;
+      updateTimerDisplay();
+
+      document.getElementById('btnStopTimer').classList.remove('hidden');
+      document.getElementById('btnAdd15Timer').classList.remove('hidden');
+      const pauseBtn = document.getElementById('btnTogglePauseTimer');
+      pauseBtn.classList.remove('hidden');
+      pauseBtn.textContent = 'Pause';
+      document.getElementById('timerStatusLabel').textContent = 'Resting...';
+      document.getElementById('timerSubLabel').textContent = 'Tap +15s if needed';
+
+      runTimerTick();
+    }
+
+    function stopTimer(finished = false) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      remainingSeconds = 0;
+      isTimerPaused = false;
+      document.getElementById('timerRing').textContent = '0:00';
+      document.getElementById('btnStopTimer').classList.add('hidden');
+      document.getElementById('btnAdd15Timer').classList.add('hidden');
+      document.getElementById('btnTogglePauseTimer').classList.add('hidden');
+      document.getElementById('timerStatusLabel').textContent = finished ? 'Rest Done — Lift!' : 'Rest Timer';
+      document.getElementById('timerSubLabel').textContent = '90s heavy • 60s isolation';
+      if (finished) {
+        showToast('Rest complete! Start your next set.');
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      document.getElementById('timerRing').textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    document.querySelectorAll('.timer-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sec = parseInt(btn.getAttribute('data-seconds'), 10);
+        startTimer(sec);
+      });
+    });
+
+    document.getElementById('btnAdd15Timer').addEventListener('click', () => {
+      if (remainingSeconds > 0) {
+        remainingSeconds += 15;
+        updateTimerDisplay();
+      }
+    });
+
+    document.getElementById('btnTogglePauseTimer').addEventListener('click', () => {
+      isTimerPaused = !isTimerPaused;
+      const pauseBtn = document.getElementById('btnTogglePauseTimer');
+      pauseBtn.textContent = isTimerPaused ? 'Resume' : 'Pause';
+      document.getElementById('timerStatusLabel').textContent = isTimerPaused ? 'Timer Paused' : 'Resting...';
+    });
+
+    document.getElementById('btnStopTimer').addEventListener('click', () => stopTimer(false));
+
+    /**
+     * ============================================================================
+     * MODAL & TOAST HELPERS (No native alert/confirm)
+     * ============================================================================
+     */
+    let pendingConfirmCallback = null;
+
+    function openModal(title, body, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').textContent = body;
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById('customModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('customModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('modalCancel').addEventListener('click', closeModal);
+    document.getElementById('modalConfirm').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeModal();
+    });
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2800);
+    }
+
+    /**
+     * ============================================================================
+     * BOOTSTRAP APP
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      checkRealCalendarRollover();
+      state.selectedDay = getNextUpDayNumber();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
